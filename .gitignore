@@ -28,3 +28,13 @@ obj/
 # Backup files
 *.bak
 *.log
+
+# Environment variables
+.env
+
+# Python / pytest caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+

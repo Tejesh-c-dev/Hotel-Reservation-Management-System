@@ -1,0 +1,27 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: hms-mysql8
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-testroot}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-hotel_reservation_system}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --log-bin-trust-function-creators=1
+    volumes:
+      - hms_mysql_data:/var/lib/mysql
+      - ./final_project/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./final_project/02_logic.sql:/docker-entrypoint-initdb.d/02_logic.sql:ro
+      - ./final_project/03_data.sql:/docker-entrypoint-initdb.d/03_data.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_PASSWORD:-testroot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  hms_mysql_data:

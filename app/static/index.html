@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {}
+  </script>
+  <title>Hotel Reservation Management System — MySQL 8.x Workbench</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F766E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18'/%3E%3Cpath d='M5 21V7l7-4 7 4v14'/%3E%3Cpath d='M9 21v-4a3 3 0 0 1 6 0v4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside id="app-sidebar" class="app-sidebar" aria-label="Primary sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18" />
+              <path d="M5 21V7l7-4 7 4v14" />
+              <path d="M9 21v-4a3 3 0 0 1 6 0v4" />
+              <path d="M9 10h.01" />
+              <path d="M15 10h.01" />
+              <path d="M9 14h.01" />
+              <path d="M15 14h.01" />
+            </svg>
+          </span>
+          <div class="brand-copy">
+            <span class="brand-title">Meridian HMS</span>
+            <span class="brand-sub">MySQL 8.x Operations</span>
+          </div>
+        </div>
+        <button id="btn-sidebar-close" type="button" class="btn-icon sidebar-close-btn" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main sections">
+        <button type="button" class="tab-btn active" data-tab="overview" data-page-title="Overview &amp; Rooms" data-page-subtitle="Live room inventory, housekeeping state, and occupancy view (vw_room_occupancy_summary)">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="7" x="3" y="3" rx="1" />
+            <rect width="7" height="7" x="14" y="3" rx="1" />
+            <rect width="7" height="7" x="14" y="14" rx="1" />
+            <rect width="7" height="7" x="3" y="14" rx="1" />
+          </svg>
+          <span>Overview &amp; Rooms</span>
+        </button>
+
+        <button type="button" class="tab-btn" data-tab="queries" data-page-title="Assignment Queries (Q1–Q10 + Bonus)" data-page-subtitle="Execute preserved SQL queries from final_project/04_assignment_queries.sql">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3" />
+            <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+            <path d="M3 12a9 3 0 0 0 18 0" />
+          </svg>
+          <span>Assignment Queries</span>
+          <span class="nav-count">11</span>
+        </button>
+
+        <button type="button" class="tab-btn" data-tab="reports" data-page-title="Reports (R1–R11)" data-page-subtitle="Analytical revenue, occupancy, and audit reports from final_project/05_reporting_queries.sql">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18" />
+            <path d="m19 9-5 5-4-4-3 3" />
+          </svg>
+          <span>Reports (R1–R11)</span>
+          <span class="nav-count">11</span>
+        </button>
+
+        <button type="button" class="tab-btn" data-tab="operations" data-page-title="Live Procedures &amp; Bookings" data-page-subtitle="Execute stored procedures, enforce trigger rules, and settle guest invoices">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2v4" />
+            <path d="M16 2v4" />
+            <rect width="18" height="18" x="3" y="4" rx="2" />
+            <path d="M3 10h18" />
+            <path d="m9 16 2 2 4-4" />
+          </svg>
+          <span>Live Operations</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-telemetry-card">
+          <div class="db-telemetry-header">
+            <span class="telemetry-title">Database Engine</span>
+            <span id="db-status-dot" class="status-dot loading" aria-hidden="true"></span>
+          </div>
+          <p id="db-status-pill" class="status-pill loading" aria-live="polite">
+            Connecting to MySQL…
+          </p>
+        </div>
+
+        <div class="sidebar-actions">
+          <button id="btn-audit-logs" type="button" class="btn btn-secondary btn-block">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6" />
+              <path d="M16 13H8" />
+              <path d="M16 17H8" />
+              <path d="M10 9H8" />
+            </svg>
+            <span>Audit Logs</span>
+          </button>
+
+          <button id="btn-reset-seed" type="button" class="btn btn-outline-danger btn-block">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>Reset Sample Data</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Main Workspace Column -->
+    <div class="app-main-wrap">
+      <header class="utility-bar">
+        <div class="utility-left">
+          <button id="btn-mobile-nav" type="button" class="btn btn-secondary btn-icon-only mobile-nav-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" x2="20" y1="6" y2="6" />
+              <line x1="4" x2="20" y1="12" y2="12" />
+              <line x1="4" x2="20" y1="18" y2="18" />
+            </svg>
+          </button>
+          <div class="page-heading">
+            <h1 id="page-title">Overview &amp; Rooms</h1>
+            <p id="page-subtitle" class="subtitle">Live room inventory, housekeeping state, and occupancy view (vw_room_occupancy_summary)</p>
+          </div>
+        </div>
+
+        <div class="utility-right">
+          <span id="db-compact-badge" class="compact-db-badge" aria-hidden="true">MySQL 8.x</span>
+          <button id="btn-theme-toggle" type="button" class="btn btn-secondary theme-toggle-btn" aria-label="Toggle color theme">
+            <span class="theme-opt theme-opt-to-dark">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="theme-label">Dark</span>
+            </span>
+            <span class="theme-opt theme-opt-to-light">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              <span class="theme-label">Light</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main class="container">
+        <div id="banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+        <!-- TAB 1: OVERVIEW & ROOMS -->
+        <section id="tab-overview" class="tab-panel active" aria-labelledby="page-title">
+          <div class="kpi-grid" id="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Room Inventory</div><div class="kpi-value skeleton-line">—</div><div class="kpi-sub">Loading rooms…</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Bookings</div><div class="kpi-value skeleton-line">—</div><div class="kpi-sub">Loading ledger…</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Billed</div><div class="kpi-value skeleton-line">—</div><div class="kpi-sub">Loading totals…</div></div>
+            <div class="kpi-card"><div class="kpi-label">Outstanding Balance</div><div class="kpi-value skeleton-line">—</div><div class="kpi-sub">Loading receivables…</div></div>
+          </div>
+
+          <section class="workspace-section">
+            <div class="panel-header">
+              <div>
+                <h2>Room Inventory &amp; Live Status</h2>
+                <p class="muted">Live status from <code>rooms</code>; status changes call <code>sp_update_room_status</code> and log to <code>room_status_logs</code>.</p>
+              </div>
+              <div class="inline-controls">
+                <label for="overview-actor-select" class="sr-only">Staff Attribution</label>
+                <select id="overview-actor-select" name="overview_actor_id" aria-label="Staff Attribution for Room Status"></select>
+              </div>
+            </div>
+
+            <div class="filter-toolbar" aria-label="Filter rooms">
+              <div id="room-status-filters" class="chip-group" role="group" aria-label="Filter by status"></div>
+              <div class="filter-right">
+                <label for="room-floor-filter" class="sr-only">Filter by floor</label>
+                <select id="room-floor-filter" name="room_floor_filter" aria-label="Filter by floor">
+                  <option value="">All Floors</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="room-grid" class="room-grid"></div>
+          </section>
+
+          <section class="workspace-section">
+            <div class="panel-header">
+              <div>
+                <h2>Occupancy by Room Type (<code>vw_room_occupancy_summary</code>)</h2>
+                <p class="muted">Aggregated live room readiness across the 4 room categories.</p>
+              </div>
+            </div>
+            <div id="occupancy-visual-bars" class="occupancy-bars" aria-label="Occupancy breakdown by room type"></div>
+            <div id="overview-occupancy-table"></div>
+          </section>
+        </section>
+
+        <!-- TAB 2: ASSIGNMENT QUERIES -->
+        <section id="tab-queries" class="tab-panel" aria-label="Assignment Queries">
+          <div class="explorer-layout">
+            <aside class="query-sidebar" aria-label="Assignment queries list">
+              <div class="query-sidebar-top">
+                <h3>Q1–Q10 &amp; Bonus</h3>
+                <div class="search-input-wrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input type="search" id="queries-filter-input" name="queries_filter" placeholder="Filter queries…" aria-label="Filter assignment queries" />
+                </div>
+              </div>
+              <div id="queries-nav" class="query-nav-list"></div>
+            </aside>
+
+            <div class="query-workspace">
+              <div class="surface-panel">
+                <div class="panel-header">
+                  <div>
+                    <div class="badge-row">
+                      <span id="q-category" class="badge">Assignment Query</span>
+                      <span id="q-concepts" class="badge badge-muted"></span>
+                    </div>
+                    <h2 id="q-title">Select a query</h2>
+                    <p id="q-desc" class="muted"></p>
+                  </div>
+                  <button id="q-run-btn" type="button" class="btn btn-primary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="6 3 20 12 6 21 6 3" />
+                    </svg>
+                    <span>Run Query</span>
+                  </button>
+                </div>
+
+                <form id="q-params-form" class="params-bar hidden"></form>
+
+                <div id="q-meta-bar" class="meta-bar"></div>
+                <div id="q-results"></div>
+
+                <details class="sql-details">
+                  <summary>View Preserved MySQL Query (<code>final_project/04_assignment_queries.sql</code>)</summary>
+                  <div class="sql-code-wrap">
+                    <button type="button" class="btn btn-sm btn-secondary copy-sql-btn" data-copy-target="q-sql-code">Copy SQL</button>
+                    <pre><code id="q-sql-code"></code></pre>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: REPORTING QUERIES -->
+        <section id="tab-reports" class="tab-panel" aria-label="Reporting Queries">
+          <div class="explorer-layout">
+            <aside class="query-sidebar" aria-label="Reporting queries list">
+              <div class="query-sidebar-top">
+                <h3>Reports 1–11</h3>
+                <div class="search-input-wrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input type="search" id="reports-filter-input" name="reports_filter" placeholder="Filter reports…" aria-label="Filter reporting queries" />
+                </div>
+              </div>
+              <div id="reports-nav" class="query-nav-list"></div>
+            </aside>
+
+            <div class="query-workspace">
+              <div class="surface-panel">
+                <div class="panel-header">
+                  <div>
+                    <div class="badge-row">
+                      <span id="r-category" class="badge">Report</span>
+                      <span id="r-concepts" class="badge badge-muted"></span>
+                    </div>
+                    <h2 id="r-title">Select a report</h2>
+                    <p id="r-desc" class="muted"></p>
+                  </div>
+                  <button id="r-run-btn" type="button" class="btn btn-primary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                      <path d="M21 3v5h-5" />
+                    </svg>
+                    <span>Refresh Report</span>
+                  </button>
+                </div>
+
+                <div id="r-meta-bar" class="meta-bar"></div>
+                <div id="r-results"></div>
+
+                <details class="sql-details">
+                  <summary>View Preserved MySQL Query (<code>final_project/05_reporting_queries.sql</code>)</summary>
+                  <div class="sql-code-wrap">
+                    <button type="button" class="btn btn-sm btn-secondary copy-sql-btn" data-copy-target="r-sql-code">Copy SQL</button>
+                    <pre><code id="r-sql-code"></code></pre>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: LIVE PROCEDURES & BOOKINGS -->
+        <section id="tab-operations" class="tab-panel" aria-label="Live Procedures and Bookings">
+          <div class="ops-grid">
+            <section class="surface-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Check Availability (<code>sp_get_available_rooms</code>)</h2>
+                  <p class="muted">Tests date-overlap exclusion and overnight rule.</p>
+                </div>
+              </div>
+              <form id="availability-form" class="form-grid">
+                <label>
+                  Check-In
+                  <input type="datetime-local" id="avail-checkin" name="avail_checkin" required />
+                </label>
+                <label>
+                  Check-Out
+                  <input type="datetime-local" id="avail-checkout" name="avail_checkout" required />
+                </label>
+                <label>
+                  Room Type (Optional)
+                  <select id="avail-type" name="avail_type">
+                    <option value="">All Room Types</option>
+                  </select>
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-secondary">Check Availability</button>
+                </div>
+              </form>
+              <div id="availability-results" class="mt-sm"></div>
+            </section>
+
+            <section class="surface-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>New Multi-Room Reservation (<code>sp_create_reservation</code>)</h2>
+                  <p class="muted">Locks rooms in ascending ID order, validates overlaps/maintenance, and snapshots seasonal/catalog rates. Select a booked or maintenance room to observe trigger/procedure validation.</p>
+                </div>
+              </div>
+              <form id="reservation-form" class="form-grid">
+                <label>
+                  Customer
+                  <select id="res-customer" name="res_customer_id" required></select>
+                </label>
+                <label>
+                  Handled By (Employee)
+                  <select id="res-employee" name="res_employee_id" required></select>
+                </label>
+                <label>
+                  Check-In
+                  <input type="datetime-local" id="res-checkin" name="res_checkin" required />
+                </label>
+                <label>
+                  Check-Out
+                  <input type="datetime-local" id="res-checkout" name="res_checkout" required />
+                </label>
+                <div class="full-span">
+                  <span class="field-label">Select Room(s)</span>
+                  <div id="res-rooms-picker" class="room-checkbox-grid"></div>
+                </div>
+                <div class="form-actions full-span">
+                  <button type="submit" class="btn btn-primary">Create Reservation</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <section class="surface-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Bookings Lifecycle &amp; Settlement (<code>vw_booking_invoice_summary</code>)</h2>
+                <p class="muted">Transition statuses (<code>sp_update_booking_status</code>), add services/rooms, sync invoices, record payments (<code>trg_payments_bi_validate</code>), and archive (<code>sp_archive_booking</code>).</p>
+              </div>
+              <button id="btn-refresh-bookings" type="button" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            <div class="filter-toolbar" aria-label="Filter bookings">
+              <div id="booking-status-filters" class="chip-group" role="group" aria-label="Filter bookings by status"></div>
+              <div class="filter-right">
+                <div class="search-input-wrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input type="search" id="bookings-search-input" name="bookings_search" placeholder="Search customer, #ID, room…" aria-label="Search bookings" />
+                </div>
+              </div>
+            </div>
+
+            <div id="bookings-table"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Stack for quick action confirmation -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- MODAL: BOOKING ACTIONS (Services, Room Allocation, Payment, Archive) -->
+  <dialog id="booking-modal" class="modal" closedby="any" aria-labelledby="modal-booking-title">
+    <div class="modal-header">
+      <h1 id="modal-booking-title">Manage Booking</h1>
+      <button type="button" class="btn-icon" data-close-dialog="booking-modal" aria-label="Close modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-booking-summary" class="summary-strip"></div>
+      <div id="modal-feedback" class="banner hidden" role="status" aria-live="polite"></div>
+
+      <div class="modal-sections">
+        <section class="modal-box">
+          <h2>Add Service (<code>booking_services</code>)</h2>
+          <form id="modal-service-form" class="compact-form">
+            <select id="svc-select" name="service_id" aria-label="Select service" required></select>
+            <input type="date" id="svc-date" name="service_date" aria-label="Service date" required />
+            <input type="number" id="svc-qty" name="service_quantity" aria-label="Quantity" min="1" value="1" required />
+            <button type="submit" class="btn btn-secondary">Add Service</button>
+          </form>
+        </section>
+
+        <section class="modal-box">
+          <h2>Allocate Extra Room (<code>sp_allocate_booking_room</code>)</h2>
+          <form id="modal-room-form" class="compact-form">
+            <select id="alloc-room-select" name="alloc_room_id" aria-label="Select room to allocate" required></select>
+            <button type="submit" class="btn btn-secondary">Allocate Room</button>
+          </form>
+        </section>
+
+        <section class="modal-box">
+          <h2>Invoice &amp; Payment (<code>trg_payments_bi_validate</code>)</h2>
+          <div class="compact-form mb-xs">
+            <button id="btn-sync-invoice" type="button" class="btn btn-secondary">Sync / Generate Invoice</button>
+          </div>
+          <form id="modal-payment-form" class="compact-form">
+            <input type="number" id="pay-amount" name="payment_amount" aria-label="Payment amount in INR" step="0.01" min="0.01" placeholder="Amount (₹)" required />
+            <select id="pay-method" name="payment_method" aria-label="Payment method">
+              <option value="UPI">UPI</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="Netbanking">Netbanking</option>
+              <option value="Cash">Cash</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Record Payment</button>
+          </form>
+        </section>
+
+        <section class="modal-box">
+          <h2>Archive Booking (<code>sp_archive_booking</code>)</h2>
+          <form id="modal-archive-form" class="compact-form">
+            <label class="checkbox-inline" for="archive-purge">
+              <input type="checkbox" id="archive-purge" name="archive_purge" />
+              Purge live records (requires settled invoice)
+            </label>
+            <button type="submit" class="btn btn-outline-danger">Archive Booking</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: AUDIT LOGS -->
+  <dialog id="audit-modal" class="modal modal-wide" closedby="any" aria-labelledby="audit-modal-title">
+    <div class="modal-header">
+      <h1 id="audit-modal-title">MySQL Trigger Audit Logs</h1>
+      <button type="button" class="btn-icon" data-close-dialog="audit-modal" aria-label="Close modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="audit-tabs" role="tablist" aria-label="Audit log tables">
+        <button type="button" class="audit-tab active" data-audit="employee_activity_logs">Employee Activity Logs</button>
+        <button type="button" class="audit-tab" data-audit="room_status_logs">Room Status Logs</button>
+        <button type="button" class="audit-tab" data-audit="room_pricing_history">Room Pricing History</button>
+      </div>
+      <div id="audit-table-container"></div>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>
